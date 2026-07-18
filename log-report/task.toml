@@ -1,4 +1,3 @@
-schema_version = "1.0"
 artifacts = ["/app/report.json"]
 
 [task]
@@ -10,11 +9,12 @@ category = "data_processing_and_etl"
 subcategory = "text_processing"
 task_objective = ["transform", "generate"]
 artifact_type = ["generated_output_artifact"]
-difficulty = "easy"
 expert_time_estimate_hours = 0.3
+model_tested = "GPT-5.4"
+agent_tested = "Terminus-2"
 difficulty_explanation = "Parse a small access log and emit summary stats."
 solution_explanation = "Read the log, count total requests and unique client IPs, and find the most requested path."
-verification_explanation = "pytest loads /app/report.json and asserts the exact total_requests, unique_ips, and top_path values computed from access.log, then writes the reward and a CTRF report to /logs/verifier/."
+verification_explanation = "pytest loads /app/report.json and asserts the exact total_requests, unique_ips, and top_path values computed from access.log, then writes the reward to /logs/verifier/reward.txt and a CTRF report to /logs/verifier/ctrf.json."
 
 [verifier]
 timeout_sec = 120.0
@@ -28,5 +28,5 @@ cpus = 1
 memory_mb = 2048
 storage_mb = 10240
 gpus = 0
-network_mode = "public"
+allow_internet = true
 mcp_servers = []

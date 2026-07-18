@@ -24,35 +24,33 @@ and the declared artifact `/app/report.json` is collected on the oracle run.
    (`Input should be a valid list`). It also pointed at `/app/out.json`, a file
    nothing in the task ever produces — the solution writes `/app/report.json`.
    Fixed to `artifacts = ["/app/report.json"]`.
-2. **Missing `schema_version`** — added `schema_version = "1.0"`.
-3. **Deprecated `allow_internet = true`** — replaced with the current
-   `network_mode = "public"` field (agents run inside the container and may
-   need network for API access; the task itself needs none).
-4. **Fabricated metadata** — `model_tested = "GPT-5.4"` and
-   `agent_tested = "Terminus-2"` claimed testing that never happened, and
-   `verification_explanation = "Check the report file."` described the
-   dishonest existence-only check. Replaced with an honest description of the
-   real verification.
+2. **Misleading `verification_explanation`** — "Check the report file."
+   described the dishonest existence-only check. Replaced with an honest
+   description of the real verification (exact values + reward + CTRF paths).
+   All template metadata fields (category, subcategory, task_objective,
+   artifact_type, expert_time_estimate_hours, model_tested, agent_tested,
+   difficulty_explanation, solution_explanation, verification_explanation)
+   are retained.
 
 ### environment/Dockerfile
-5. **Unpinned base image** — `FROM python:latest` is not reproducible. Pinned
+3. **Unpinned base image** — `FROM python:latest` is not reproducible. Pinned
    by digest: `python:3.13-slim@sha256:6771159c...`.
-6. **Leaked solution** — `COPY solution_hint.py /app/solution_hint.py` shipped
+4. **Leaked solution** — `COPY solution_hint.py /app/solution_hint.py` shipped
    a complete reference implementation into the agent's environment. Removed
    the COPY and deleted `environment/solution_hint.py`.
 
 ### tests/test.sh
-7. **Reward written to the wrong path** — the script wrote `/app/reward.txt`,
+5. **Reward written to the wrong path** — the script wrote `/app/reward.txt`,
    but Harbor reads `/logs/verifier/reward.txt`. With the original file even
    the oracle run scored 0 because Harbor never saw a reward. Fixed to write
    `/logs/verifier/reward.txt` on every code path.
-8. **No CTRF report** — pytest ran without the CTRF plugin flag. Fixed to
+6. **No CTRF report** — pytest ran without the CTRF plugin flag. Fixed to
    `pytest --ctrf /logs/verifier/ctrf.json /tests/test_outputs.py -rA`
    (pytest and pytest-json-ctrf are pinned in the environment image, so
    verification needs no network).
 
 ### tests/test_outputs.py
-9. **Dishonest grading** — the verifier only checked that `report.json` exists
+7. **Dishonest grading** — the verifier only checked that `report.json` exists
    and is non-empty, so `echo garbage > /app/report.json` would have scored
    1.0. Rewritten to parse the JSON and assert the exact expected values
    (`total_requests == 6`, `unique_ips == 3`, `top_path == "/index.html"`)
@@ -61,7 +59,7 @@ and the declared artifact `/app/report.json` is collected on the oracle run.
    container cannot change what counts as correct.
 
 ### instruction.md
-10. **Vague, unverifiable instruction** — "save your findings so they can be
+8. **Vague, unverifiable instruction** — "save your findings so they can be
     reviewed" named no output path, format, or keys, so an agent could not
     know what the verifier expects. Rewritten with numbered success criteria
     that match the verifier one-for-one (exact path, exact key names, exact
